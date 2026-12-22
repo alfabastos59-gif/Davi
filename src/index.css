@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-wood-dark: #4e2a0e;
+  --color-wood-mid: #8b5122;
+  --color-wood-light: #c8803c;
+  --color-ocean-deep: #08203e;
+  --color-ocean-mid: #0d3a68;
+  --color-ocean-bright: #0ea5e9;
+  --color-sun-gold: #facc15;
+  --color-coral-pop: #ff6b2c;
+  --color-eco-green: #10b981;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Warm cartoon wooden plaque styling inspired by Davi e os Caranguejos beach art */
+.wood-panel {
+  background: linear-gradient(180deg, #cf8942 0%, #a56026 52%, #86491b 100%);
+  border: 3px solid #4a260c;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 190, 0.45),
+    inset 0 -3px 0 rgba(58, 28, 7, 0.45),
+    0 5px 0 rgba(36, 16, 4, 0.55);
+}
+
+.wood-badge {
+  background: linear-gradient(180deg, #d78b3e 0%, #b56624 55%, #8d4a16 100%);
+  border: 3px solid #2b1407;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 238, 198, 0.55),
+    inset 0 -3px 0 rgba(62, 27, 6, 0.5),
+    0 4px 0 rgba(36, 16, 4, 0.55);
+}
+
+.wood-plank-hud {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 226, 175, 0.08) 0px,
+      rgba(255, 226, 175, 0.08) 4px,
+      rgba(48, 20, 4, 0.12) 4px,
+      rgba(48, 20, 4, 0.12) 6px
+    ),
+    linear-gradient(180deg, #dc9244 0%, #b96a26 54%, #8d4815 100%);
+  border: 3.5px solid #2b1407;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 238, 196, 0.58),
+    inset 0 -3px 0 rgba(54, 24, 5, 0.55),
+    0 5px 0 rgba(24, 10, 2, 0.52);
+}
+
+.btn-round-blue {
+  background: linear-gradient(180deg, #4b8fc2 0%, #266094 56%, #18426b 100%);
+  border: 4px solid #ffffff;
+  box-shadow:
+    0 0 0 2.5px #102a46,
+    inset 0 4px 0 rgba(196, 232, 255, 0.55),
+    inset 0 -4px 0 rgba(10, 32, 58, 0.55),
+    0 6px 12px rgba(4, 20, 40, 0.45);
+}
+
+.btn-round-orange {
+  background: linear-gradient(180deg, #ff9924 0%, #f0540e 58%, #c93300 100%);
+  border: 4.5px solid #ffffff;
+  box-shadow:
+    0 0 0 2.5px #571900,
+    inset 0 4px 0 rgba(255, 234, 178, 0.65),
+    inset 0 -5px 0 rgba(110, 22, 0, 0.55),
+    0 6px 14px rgba(4, 20, 40, 0.48);
+}
+
+.btn-pause-gold {
+  background: linear-gradient(180deg, #ffd43b 0%, #f59f00 58%, #e07800 100%);
+  border: 3.5px solid #2b1407;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 250, 212, 0.72),
+    inset 0 -3px 0 rgba(130, 56, 0, 0.5),
+    0 4px 0 rgba(28, 12, 3, 0.55);
+}
+
+.ocean-panel {
+  background: linear-gradient(180deg, #0d3a68 0%, #08203e 100%);
+  border: 3px solid #38bdf8;
+  box-shadow:
+    inset 0 2px 0 rgba(186, 230, 253, 0.25),
+    0 12px 30px rgba(3, 14, 30, 0.65);
+}
+
+.btn-cartoon {
+  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), filter 130ms ease;
+}
+.btn-cartoon:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.btn-cartoon:active:not(:disabled) {
+  transform: translateY(2px) scale(0.95);
+}
+
+.title-stroke {
+  text-shadow:
+    -2px -2px 0 #2b1407,
+     2px -2px 0 #2b1407,
+    -2px  2px 0 #2b1407,
+     2px  2px 0 #2b1407,
+     0    4px 0 #2b1407,
+     0    6px 12px rgba(8, 20, 42, 0.45);
+}
+
+.hud-num-stroke {
+  text-shadow:
+    -1.5px -1.5px 0 #2b1407,
+     1.5px -1.5px 0 #2b1407,
+    -1.5px  1.5px 0 #2b1407,
+     1.5px  1.5px 0 #2b1407,
+     0      2.5px 0 #2b1407;
+}
+
+input[type="range"].wood-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+input[type="range"].wood-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #facc15;
+  border: 3px solid #4a260c;
+  cursor: pointer;
+}
+
+@keyframes celebrationPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(18px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes celebrationBarFill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.celebration-pop {
+  animation: celebrationPopIn 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.celebration-bar {
+  animation: celebrationBarFill 3.2s linear forwards;
+}
+
