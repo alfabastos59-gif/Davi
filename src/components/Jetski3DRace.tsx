@@ -115,7 +115,7 @@ export const Jetski3DRace: React.FC<Jetski3DRaceProps> = ({ paused }) => {
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 0.95;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.style.display = 'block';
@@ -127,11 +127,12 @@ export const Jetski3DRace: React.FC<Jetski3DRaceProps> = ({ paused }) => {
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x38bdf8);
-    scene.fog = new THREE.FogExp2(0xbae6fd, 0.0024);
+    scene.fog = new THREE.FogExp2(0x93d5f5, 0.0024);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.55;
     pmrem.dispose();
 
     const camera = new THREE.PerspectiveCamera(62, width / height, 0.4, 520);
@@ -147,10 +148,10 @@ export const Jetski3DRace: React.FC<Jetski3DRaceProps> = ({ paused }) => {
     scene.add(skyDome);
 
     // ── Warm Golden Sun & Cool Turquoise Bounce Lighting ──────────────────────
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0284c7, 1.25);
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0284c7, 0.9);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xffedd5, 2.25);
+    const sun = new THREE.DirectionalLight(0xffedd5, 1.9);
     sun.position.set(24, 30, -32);
     sun.castShadow = !isSoftwareGl;
     sun.shadow.mapSize.set(1024, 1024);
