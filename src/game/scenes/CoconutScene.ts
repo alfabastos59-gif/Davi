@@ -1150,7 +1150,7 @@ export class CoconutScene extends Phaser.Scene {
     const vc = gameStore.virtualControls;
     const goLeft = this.cursors.left.isDown || this.keyA.isDown || vc.left;
     const goRight = this.cursors.right.isDown || this.keyD.isDown || vc.right;
-    const jumpDown = this.cursors.up.isDown || this.keyW.isDown || this.keySpace.isDown;
+    const jumpDown = this.cursors.up.isDown || this.keyW.isDown || this.keySpace.isDown || vc.jump;
     if (jumpDown && !this.jumpWasDown) {
       this.tryJump();
     }

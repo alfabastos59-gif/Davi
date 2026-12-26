@@ -1,9 +1,13 @@
 import { ASSETS, AudioSettings, SceneMusicTheme, TrashKind } from '../../types/game';
 
+type EmbeddedTheme = 'stage1' | 'action';
+
 class HybridAudioSystem {
   private beachAudio: HTMLAudioElement | null = null;
-  private stage1Audio: HTMLAudioElement | null = null;
-  private jetskiAudio: HTMLAudioElement | null = null;
+  // Trilhas originais embutidas como dados (src/assets/audio/*TrackData.ts),
+  // carregadas sob demanda só quando a fase pede a música.
+  private embeddedAudio = new Map<EmbeddedTheme, HTMLAudioElement>();
+  private embeddedLoading = new Map<EmbeddedTheme, Promise<HTMLAudioElement>>();
   private sfxPools = new Map<string, HTMLAudioElement[]>();
   private ctx: AudioContext | null = null;
   private unlocked = false;
@@ -25,16 +29,6 @@ class HybridAudioSystem {
     this.beachAudio.loop = true;
     this.beachAudio.preload = 'auto';
     this.beachAudio.volume = this.settings.musicVolume;
-
-    this.stage1Audio = new Audio(ASSETS.audio.stage1Music);
-    this.stage1Audio.loop = true;
-    this.stage1Audio.preload = 'auto';
-    this.stage1Audio.volume = this.settings.musicVolume;
-
-    this.jetskiAudio = new Audio(ASSETS.audio.jetskiMusic);
-    this.jetskiAudio.loop = true;
-    this.jetskiAudio.preload = 'auto';
-    this.jetskiAudio.volume = this.settings.musicVolume;
 
     this.createPool('pickup', ASSETS.audio.pickup, 4);
     this.createPool('hit', ASSETS.audio.hit, 4);
@@ -78,12 +72,9 @@ class HybridAudioSystem {
     if (this.beachAudio) {
       this.beachAudio.volume = this.settings.musicEnabled ? this.settings.musicVolume : 0;
     }
-    if (this.stage1Audio) {
-      this.stage1Audio.volume = this.settings.musicEnabled ? this.settings.musicVolume : 0;
-    }
-    if (this.jetskiAudio) {
-      this.jetskiAudio.volume = this.settings.musicEnabled ? this.settings.musicVolume : 0;
-    }
+    this.embeddedAudio.forEach((a) => {
+      a.volume = this.settings.musicEnabled ? this.settings.musicVolume : 0;
+    });
     this.sfxPools.forEach((pool) => {
       pool.forEach((a) => {
         a.volume = this.settings.sfxEnabled ? this.settings.sfxVolume : 0;
@@ -103,15 +94,63 @@ class HybridAudioSystem {
     if (this.beachAudio && theme !== 'beach') {
       this.beachAudio.pause();
     }
-    if (this.stage1Audio && theme !== 'stage1') {
-      this.stage1Audio.pause();
-      this.stage1Audio.currentTime = 0;
-    }
-    if (this.jetskiAudio && theme !== 'action') {
-      this.jetskiAudio.pause();
-      this.jetskiAudio.currentTime = 0;
-    }
+    this.embeddedAudio.forEach((a, t) => {
+      if (t !== theme) {
+        a.pause();
+        a.currentTime = 0;
+      }
+    });
     this.syncMusicPlayback();
+  }
+
+  private pauseEmbedded() {
+    this.embeddedAudio.forEach((a) => a.pause());
+  }
+
+  private loadEmbedded(theme: EmbeddedTheme): Promise<HTMLAudioElement> {
+    const ready = this.embeddedAudio.get(theme);
+    if (ready) return Promise.resolve(ready);
+    const loading = this.embeddedLoading.get(theme);
+    if (loading) return loading;
+    const promise = (async () => {
+      const mod =
+        theme === 'stage1'
+          ? await import('../../assets/audio/praiaTrackData')
+          : await import('../../assets/audio/corridaTrackData');
+      const base64 =
+        theme === 'stage1'
+          ? (mod as { PRAIA_TRACK_MP3_BASE64: string }).PRAIA_TRACK_MP3_BASE64
+          : (mod as { CORRIDA_TRACK_MP3_BASE64: string }).CORRIDA_TRACK_MP3_BASE64;
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+      const audio = new Audio(url);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = this.settings.musicVolume;
+      this.embeddedAudio.set(theme, audio);
+      return audio;
+    })();
+    this.embeddedLoading.set(theme, promise);
+    return promise.finally(() => this.embeddedLoading.delete(theme));
+  }
+
+  private playEmbedded(theme: EmbeddedTheme) {
+    void this.loadEmbedded(theme)
+      .then((audio) => {
+        if (
+          this.currentTheme !== theme ||
+          !this.unlocked ||
+          !this.settings.musicEnabled ||
+          this.settings.musicVolume <= 0.005
+        ) {
+          return;
+        }
+        audio.volume = this.settings.musicVolume;
+        if (audio.paused) audio.play().catch(() => {});
+      })
+      .catch(() => {});
   }
 
   private stopSynthLoop() {
@@ -124,16 +163,14 @@ class HybridAudioSystem {
   private syncMusicPlayback() {
     if (!this.unlocked || !this.settings.musicEnabled || this.settings.musicVolume <= 0.005) {
       this.beachAudio?.pause();
-      this.stage1Audio?.pause();
-      this.jetskiAudio?.pause();
+      this.pauseEmbedded();
       this.stopSynthLoop();
       return;
     }
 
     if (this.currentTheme === 'beach') {
       this.stopSynthLoop();
-      this.stage1Audio?.pause();
-      this.jetskiAudio?.pause();
+      this.pauseEmbedded();
       if (this.beachAudio) {
         this.beachAudio.volume = this.settings.musicVolume;
         if (this.beachAudio.paused) {
@@ -143,35 +180,18 @@ class HybridAudioSystem {
       return;
     }
 
-    if (this.currentTheme === 'stage1') {
+    if (this.currentTheme === 'stage1' || this.currentTheme === 'action') {
       this.stopSynthLoop();
       this.beachAudio?.pause();
-      this.jetskiAudio?.pause();
-      if (this.stage1Audio) {
-        this.stage1Audio.volume = this.settings.musicVolume;
-        if (this.stage1Audio.paused) {
-          this.stage1Audio.play().catch(() => {});
-        }
-      }
-      return;
-    }
-
-    if (this.currentTheme === 'action') {
-      this.stopSynthLoop();
-      this.beachAudio?.pause();
-      this.stage1Audio?.pause();
-      if (this.jetskiAudio) {
-        this.jetskiAudio.volume = this.settings.musicVolume;
-        if (this.jetskiAudio.paused) {
-          this.jetskiAudio.play().catch(() => {});
-        }
-      }
+      this.embeddedAudio.forEach((a, t) => {
+        if (t !== this.currentTheme) a.pause();
+      });
+      this.playEmbedded(this.currentTheme);
       return;
     }
 
     this.beachAudio?.pause();
-    this.stage1Audio?.pause();
-    this.jetskiAudio?.pause();
+    this.pauseEmbedded();
     if (this.currentTheme === 'none') {
       this.stopSynthLoop();
       return;

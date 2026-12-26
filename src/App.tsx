@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { GameCanvas } from './components/GameCanvas';
 import { GameplayHud } from './components/HUD';
-import { Jetski3DRace } from './components/Jetski3DRace';
+// Lazy: Three.js + corrida 3D só carregam ao entrar na Fase 7.
+const Jetski3DRace = lazy(() =>
+  import('./components/Jetski3DRace').then((m) => ({ default: m.Jetski3DRace })),
+);
 import { IceCreamShopModal, InventoryModal } from './components/ShopAndInventory';
 import {
   InstructionsScreen,
@@ -15,6 +18,7 @@ import {
   VictoryModal,
 } from './components/StatusModals';
 import { StageCelebrationOverlay } from './components/StageCelebrationOverlay';
+import { TouchControls } from './components/TouchControls';
 import { audioSystem } from './game/systems/audioSystem';
 import { gameStore } from './game/systems/store';
 import { LevelId, PopsicleId, ScreenId, StageSummary } from './types/game';
@@ -133,6 +137,14 @@ export default function App() {
   };
 
   const startLevel = (levelId: LevelId) => {
+    // Desbloqueio progressivo também aqui (não só no visual da seleção):
+    // entra na fase liberada, numa já concluída, ou na seguinte a uma concluída.
+    const prof = gameStore.getProfile();
+    const allowed =
+      levelId <= prof.unlockedLevel ||
+      prof.levelRecords[levelId]?.completed ||
+      (levelId > 1 && prof.levelRecords[(levelId - 1) as LevelId]?.completed);
+    if (!allowed) return;
     setCelebration(null);
     setScreen('playing');
     gameStore.sendCommand({ type: 'START_LEVEL', levelId });
@@ -174,7 +186,15 @@ export default function App() {
 
       {/* Stage 7 — 3D Third-Person Behind-the-Rider Jetski Canal Race */}
       {activeLevel === 7 && (
-        <Jetski3DRace key={raceRunKey} paused={screen !== 'playing' || celebration !== null} />
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-10 flex items-center justify-center bg-[#041830] text-amber-100 font-display font-bold text-lg">
+              Preparando o jetski…
+            </div>
+          }
+        >
+          <Jetski3DRace key={raceRunKey} paused={screen !== 'playing' || celebration !== null} />
+        </Suspense>
       )}
 
       {/* TELA DE MENU INICIAL */}
@@ -216,6 +236,17 @@ export default function App() {
           hud={hud}
           profile={profile}
           onOpenLevels={() => openModalFrom('levels', 'playing')}
+        />
+      )}
+
+      {/* Botões de toque (celular/tablet) durante o gameplay */}
+      {screen === 'playing' && !celebration && (
+        <TouchControls
+          levelId={activeLevel ?? hud.levelId}
+          onPause={() => {
+            gameStore.sendCommand({ type: 'PAUSE' });
+            setScreen('pause');
+          }}
         />
       )}
 

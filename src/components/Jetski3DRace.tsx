@@ -792,7 +792,7 @@ export const Jetski3DRace: React.FC<Jetski3DRaceProps> = ({ paused }) => {
         const vc = gameStore.virtualControls;
         const steerLeft = !!(keys['ArrowLeft'] || keys['KeyA'] || vc.left);
         const steerRight = !!(keys['ArrowRight'] || keys['KeyD'] || vc.right);
-        const throttleUp = !!(keys['ArrowUp'] || keys['KeyW']);
+        const throttleUp = !!(keys['ArrowUp'] || keys['KeyW'] || vc.up);
         const reverseHeld = !!(keys['ArrowDown'] || keys['KeyS'] || vc.reverse);
         const nitroHeld = !!(
           keys['ShiftLeft'] ||

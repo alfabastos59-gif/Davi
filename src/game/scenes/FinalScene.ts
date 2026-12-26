@@ -1232,7 +1232,7 @@ export class FinalScene extends Phaser.Scene {
     const goLeft = this.cursors.left.isDown || this.keyA.isDown || vc.left;
     const goRight = this.cursors.right.isDown || this.keyD.isDown || vc.right;
     const goUp = this.cursors.up.isDown || this.keyW.isDown || this.keySpace.isDown || vc.jump;
-    const goDown = this.cursors.down.isDown || this.keyS.isDown;
+    const goDown = this.cursors.down.isDown || this.keyS.isDown || !!vc.down;
 
     const swimSpeedX = this.activePowers.has('green') ? 385 : 290;
     const swimSpeedY = this.activePowers.has('green') ? 310 : 250;

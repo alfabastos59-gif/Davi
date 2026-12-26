@@ -1,6 +1,6 @@
 {
-  "name": "Davi e os Caranguejos: Corrida da Sereia",
-  "description": "Jogo 3D arcade low poly de corrida na praia com Davi e animais marinhos correndo a pe, deslizando no drift, atirando picoles nos caranguejos e enfrentando peixes maus para salvar a Sereia.",
+  "name": "Davi e os Caranguejos — Recicle, junte pontos e salve a sereia!",
+  "description": "Jogo educativo de aventura com 9 fases (Phaser + corrida 3D de jetski em Three.js): ajude Davi a limpar a praia reciclando resíduos, comprar picolés mágicos, enfrentar caranguejos e o Polvo Octopus e salvar a sereia. Cuidar do meio ambiente é uma aventura de herói!",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

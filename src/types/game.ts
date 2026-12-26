@@ -55,8 +55,8 @@ export const ASSETS = {
   },
   audio: {
     beachMusic: '/assets/aistudio/maresia-race_f0e1a35d.mp3',
-    stage1Music: '/assets/aistudio/Black_Sabbath-Behind_The_Wall_of_Sleep_40f9ba17.mp3',
-    jetskiMusic: '/assets/aistudio/COB-Bed_Of_Razors_3629ec20.mp3',
+    // Fase 1 e ação/jetski: trilhas originais embutidas como dados em
+    // src/assets/audio/*TrackData.ts, carregadas sob demanda.
     pickup: '/assets/aistudio/item-pickup_987dd60c.mp3',
     hit: '/assets/aistudio/power-hit_6139509d.mp3',
     turbo: '/assets/aistudio/drift-turbo_a558d586.mp3',

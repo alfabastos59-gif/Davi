@@ -1,14 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ArrowLeft,
-  Download,
+  Lock,
   Map,
   Play,
   Recycle,
   Volume2,
   VolumeX,
   Music,
-  X,
 } from 'lucide-react';
 import {
   ASSETS,
@@ -118,31 +117,6 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
   const medalsCount = Object.values(profile.levelRecords).filter((r) => r.medal !== 'none').length;
   const totalTrash =
     profile.trashTotals.bottle + profile.trashTotals.cap + profile.trashTotals.straw;
-  const [showDownloads, setShowDownloads] = useState(false);
-
-  const zipParts = [
-    {
-      file: 'davi-parte1-codigo.zip',
-      label: 'Parte 1 — Código e configurações',
-      size: '4,97 MB · 44 arquivos',
-    },
-    {
-      file: 'davi-parte2-assets.zip',
-      label: 'Parte 2 — Trilhas e imagens grandes',
-      size: '22,41 MB · 5 arquivos',
-    },
-    {
-      file: 'davi-parte3-assets.zip',
-      label: 'Parte 3 — Sprites e cenários',
-      size: '22,60 MB · 12 arquivos',
-    },
-    {
-      file: 'davi-parte4-assets.zip',
-      label: 'Parte 4 — Sprites e áudios extras',
-      size: '18,26 MB · 35 arquivos',
-    },
-  ];
-
   return (
     <div className="fixed inset-0 z-20 flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-[#041830]/45 via-transparent to-[#041830]/75 pointer-events-none">
       {/* Top Bar */}
@@ -187,63 +161,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
               <VolumeX className="w-5 h-5 opacity-40" />
             )}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              audioSystem.playClick();
-              setShowDownloads(true);
-            }}
-            aria-label="Baixar todos os arquivos em ZIP"
-            title="Baixar projeto (.zip)"
-            className="btn-cartoon wood-badge h-11 px-3 rounded-xl flex items-center justify-center gap-1.5 text-amber-100 font-display font-bold text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Download className="w-4 h-4 text-amber-200 shrink-0" />
-            <span className="hidden sm:inline">Baixar ZIP</span>
-          </button>
         </div>
       </div>
-
-      {showDownloads && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/60 pointer-events-auto">
-          <div className="wood-panel w-full max-w-md rounded-3xl p-5 flex flex-col gap-3.5 shadow-2xl">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display font-bold text-xl text-amber-200">
-                Baixar Projeto (4 partes)
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowDownloads(false)}
-                aria-label="Fechar janela de downloads"
-                className="btn-cartoon wood-badge w-9 h-9 rounded-xl flex items-center justify-center text-amber-100 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <p className="text-xs sm:text-sm text-amber-50/90 leading-snug">
-              Os arquivos foram divididos em partes menores (&lt; 23 MB cada) para não corromper no
-              download. Baixe as 4 partes e extraia todas na mesma pasta.
-            </p>
-            <div className="flex flex-col gap-2">
-              {zipParts.map((part) => (
-                <a
-                  key={part.file}
-                  href={`/downloads/${part.file}`}
-                  download={part.file}
-                  className="btn-cartoon wood-badge rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-amber-50 hover:brightness-110 cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <div className="font-display font-bold text-sm text-amber-200 truncate">
-                      {part.label}
-                    </div>
-                    <div className="text-xs text-amber-100/80 tabular-nums">{part.size}</div>
-                  </div>
-                  <Download className="w-5 h-5 text-emerald-300 shrink-0" />
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Center Content */}
       <div className="w-full max-w-2xl mx-auto flex flex-col items-center text-center gap-5 pointer-events-auto my-auto py-2">
@@ -342,11 +261,20 @@ export const LevelSelectScreen: React.FC<LevelSelectScreenProps> = ({
         <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {LEVELS.map((lvl) => {
             const rec = profile.levelRecords[lvl.id];
+            // Desbloqueio progressivo: só entra na fase liberada (ou já concluída).
+            const locked = lvl.id > profile.unlockedLevel && !rec.completed;
 
             return (
               <div
                 key={lvl.id}
-                className="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition-transform bg-[#0C2F57] border-sky-400/70"
+                data-testid={`level-card-${lvl.id}`}
+                data-locked={locked ? 'true' : 'false'}
+                aria-disabled={locked}
+                className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition-transform bg-[#0C2F57] ${
+                  locked
+                    ? 'border-slate-500/50 opacity-60 grayscale-[45%]'
+                    : 'border-sky-400/70'
+                }`}
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -356,7 +284,13 @@ export const LevelSelectScreen: React.FC<LevelSelectScreenProps> = ({
                     >
                       {lvl.id}
                     </div>
-                    <MedalSvg tier={rec.medal} className="w-9 h-9 shrink-0" />
+                    {locked ? (
+                      <span className="w-9 h-9 shrink-0 rounded-full bg-slate-700/90 border-2 border-slate-400/60 flex items-center justify-center text-slate-200">
+                        <Lock className="w-5 h-5" />
+                      </span>
+                    ) : (
+                      <MedalSvg tier={rec.medal} className="w-9 h-9 shrink-0" />
+                    )}
                   </div>
 
                   <div>
@@ -367,23 +301,41 @@ export const LevelSelectScreen: React.FC<LevelSelectScreenProps> = ({
                   </div>
 
                   <p className="text-xs text-amber-200/95 tabular-nums">
-                    {rec.completed
-                      ? `Recorde ${rec.bestScore} pts · Lixo ${rec.bestTrash}/${rec.totalTrashInLevel || 1}`
-                      : 'Pronta para jogar'}
+                    {locked
+                      ? `Conclua a Fase ${lvl.id - 1} para desbloquear`
+                      : rec.completed
+                        ? `Recorde ${rec.bestScore} pts · Lixo ${rec.bestTrash}/${rec.totalTrashInLevel || 1}`
+                        : 'Pronta para jogar'}
                   </p>
                 </div>
 
                 <button
                   type="button"
+                  disabled={locked}
+                  aria-label={locked ? `Fase ${lvl.id} bloqueada` : `Jogar fase ${lvl.id}`}
                   onClick={() => {
+                    if (locked) return;
                     audioSystem.unlock();
                     audioSystem.playClick();
                     onSelectLevel(lvl.id);
                   }}
-                  className="btn-cartoon w-full min-h-[44px] rounded-xl font-display font-bold text-base flex items-center justify-center gap-2 whitespace-nowrap shrink-0 bg-gradient-to-b from-emerald-400 to-emerald-600 border-2 border-[#064E3B] text-white cursor-pointer"
+                  className={`btn-cartoon w-full min-h-[44px] rounded-xl font-display font-bold text-base flex items-center justify-center gap-2 whitespace-nowrap shrink-0 border-2 ${
+                    locked
+                      ? 'bg-slate-600/80 border-slate-800 text-slate-200 cursor-not-allowed'
+                      : 'bg-gradient-to-b from-emerald-400 to-emerald-600 border-[#064E3B] text-white cursor-pointer'
+                  }`}
                 >
-                  <Play className="w-4 h-4 fill-white" />
-                  <span>{rec.completed ? 'Jogar de novo' : 'Jogar'}</span>
+                  {locked ? (
+                    <>
+                      <Lock className="w-4 h-4" />
+                      <span>Bloqueada</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 fill-white" />
+                      <span>{rec.completed ? 'Jogar de novo' : 'Jogar'}</span>
+                    </>
+                  )}
                 </button>
               </div>
             );

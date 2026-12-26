@@ -1847,7 +1847,7 @@ export class PlatformerScene extends Phaser.Scene {
 
     if (this.isUnderwaterSwim) {
       const goUp = this.cursors.up.isDown || this.keyW.isDown || this.keySpace.isDown || vc.jump;
-      const goDown = this.cursors.down.isDown || this.keyS.isDown;
+      const goDown = this.cursors.down.isDown || this.keyS.isDown || !!vc.down;
       const swimSpeedX = this.equippedScooter ? (hasSpeed ? 540 : 460) : hasSpeed ? 385 : 290;
       const swimSpeedY = this.equippedScooter ? (hasSpeed ? 370 : 325) : hasSpeed ? 310 : 250;
       const accelLerp = this.equippedScooter ? Math.min(1, dt * 9.5) : Math.min(1, dt * 7.5);

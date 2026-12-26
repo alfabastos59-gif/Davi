@@ -88,18 +88,14 @@ class LocalStorageRepository implements StorageRepository {
         parsed.unlockedLevel <= 9
           ? (parsed.unlockedLevel as LevelId)
           : 1;
-      if (unlocked === 5 && levelRecords[5]?.completed) {
-        unlocked = 6;
-      }
-      if (unlocked === 6 && levelRecords[6]?.completed) {
-        unlocked = 7;
-      }
-      if (unlocked === 7 && levelRecords[7]?.completed) {
-        unlocked = 8;
-      }
-      if (unlocked === 8 && levelRecords[8]?.completed) {
-        unlocked = 9;
-      }
+      // Saves antigos/progresso real: concluir uma fase desbloqueia a seguinte,
+      // mesmo se unlockedLevel ficou para trás. Nunca rebaixa o progresso.
+      ([1, 2, 3, 4, 5, 6, 7, 8, 9] as LevelId[]).forEach((id) => {
+        if (levelRecords[id]?.completed) {
+          const next = Math.min(9, id + 1) as LevelId;
+          if (next > unlocked) unlocked = next;
+        }
+      });
 
       return {
         ...fallback,
